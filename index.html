@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detektif Bahasa: Misi Membongkar Misteri</title>
+<style>
+:root{--navy:#14213d;--blue:#2457a6;--gold:#ffc857;--cream:#fffaf0;--ink:#243047;--green:#23865b;--red:#b84040}
+*{box-sizing:border-box} body{margin:0;font-family:Arial, sans-serif;background:linear-gradient(135deg,#eaf2ff,#fff4d8);color:var(--ink)}
+header{background:var(--navy);color:white;padding:22px 16px;text-align:center}
+header .eyebrow{letter-spacing:3px;font-size:12px;color:var(--gold);font-weight:bold}
+h1{margin:8px 0;font-size:clamp(26px,5vw,42px)} header p{margin:0;color:#dbe7ff}
+main{max-width:900px;margin:24px auto;padding:0 16px 40px}
+.panel{background:white;border-radius:18px;padding:24px;box-shadow:0 8px 24px #172b4d18;margin-bottom:18px}
+.hero{text-align:center;background:linear-gradient(135deg,#fff,#f0f5ff)}
+.detective{font-size:64px;margin:8px}
+button{border:0;border-radius:12px;padding:12px 18px;font-weight:bold;cursor:pointer;font-size:15px}
+.primary{background:var(--blue);color:white}.secondary{background:#e9effa;color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.stat{background:#f1f5fc;border-radius:12px;padding:10px 14px;font-weight:bold}
+.progress{height:10px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:12px 0 18px}.bar{height:100%;width:0;background:var(--green);transition:width .3s}
+.mission-tag{display:inline-block;background:#fff1c9;color:#76520a;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+h2{color:var(--navy);margin:10px 0} .reading{background:#fffaf0;border-left:5px solid var(--gold);padding:16px;border-radius:10px;line-height:1.7;font-size:17px}
+.question{font-weight:bold;font-size:18px;margin:22px 0 12px}
+.options{display:grid;gap:10px}.option{background:#f3f6fb;color:var(--ink);text-align:left;border:2px solid transparent}.option:hover{border-color:#9bb7e8}.option.selected{border-color:var(--blue);background:#eaf1ff}
+.feedback{padding:12px;border-radius:10px;margin-top:14px;font-weight:bold;display:none}.correct{display:block;background:#e8f7ef;color:#17623f}.wrong{display:block;background:#fff0ee;color:#963a32}
+.actions{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.hidden{display:none!important}.small{font-size:13px;color:#64718a}.clue{background:#eef8f2;border:1px solid #c8ead6;border-radius:12px;padding:12px;margin-top:12px}
+.final{text-align:center}.score{font-size:46px;font-weight:800;color:var(--blue)}
+footer{text-align:center;color:#66738a;font-size:12px;padding:10px}
+@media(max-width:560px){.panel{padding:18px}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">PERMAINAN DIGITAL BAHASA MELAYU • TAHUN 4</div>
+ <h1>🕵️ DETEKTIF BAHASA</h1>
+ <p>Misi Membongkar Misteri Kehilangan Piala Kejayaan</p>
+</header>
+<main>
+ <section id="intro" class="panel hero">
+  <div class="detective">🕵️‍♀️ 🔎 🏆</div>
+  <h2>Selamat datang, Detektif Cilik!</h2>
+  <p>Piala Kejayaan Sekolah telah hilang! Ketua Detektif memerlukan bantuan anda untuk menyelesaikan kes ini.</p>
+  <p>Lengkapkan empat misi membaca, kumpulkan petunjuk dan kenal pasti perkara sebenar.</p>
+  <div class="stats"><div class="stat">📚 4 misi membaca</div><div class="stat">⭐ 20 soalan</div><div class="stat">🏅 200 markah</div></div>
+  <p class="small">Baca setiap petikan dengan teliti. Pilih satu jawapan yang paling tepat bagi setiap soalan.</p>
+  <button class="primary" onclick="startGame()">MULA MISI</button>
+ </section>
+
+ <section id="game" class="panel hidden">
+  <div class="stats"><div class="stat" id="missionCount">Misi 1 daripada 4</div><div class="stat" id="scoreBox">Markah: 0 / 200</div></div>
+  <div class="progress"><div id="progressBar" class="bar"></div></div>
+  <span class="mission-tag" id="missionTag">MISI 1 • MAKLUMAT TERSURAT</span>
+  <h2 id="missionTitle"></h2>
+  <p id="missionIntro"></p>
+  <div id="passage" class="reading"></div>
+  <div id="questionArea"></div>
+  <div id="feedback" class="feedback" role="status"></div>
+  <div class="actions">
+   <button class="secondary" onclick="backToIntro()">Keluar ke halaman utama</button>
+   <button id="nextBtn" class="primary" onclick="nextQuestion()" disabled>Soalan seterusnya</button>
+  </div>
+  <div id="clue" class="clue hidden"></div>
+ </section>
+
+ <section id="ending" class="panel final hidden">
+  <div class="detective">🏆 🎉 🕵️</div>
+  <h2>Kes Berjaya Diselesaikan!</h2>
+  <p>Anda telah mengumpulkan semua petunjuk dan menyelesaikan misteri kehilangan piala.</p>
+  <div class="score" id="finalScore">0 / 200</div>
+  <h2 id="rank"></h2>
+  <div class="clue"><strong>Jawapan misteri:</strong><br>Pengawas, Amir, telah memindahkan piala ke bilik media untuk persediaan pameran. Dia terlupa memaklumkan kepada guru bertugas. Piala itu tidak hilang; piala tersebut berada dengan selamat di bilik media.</div>
+  <p id="resultText"></p>
+  <button class="primary" onclick="restart()">MAIN SEMULA</button>
+ </section>
+</main>
+<footer>Detektif Bahasa • Belajar membaca sambil menyiasat</footer>
+<script>
+const missions = [
+ {tag:"MISI 1 • MAKLUMAT TERSURAT",title:"Fail Rahsia – Kehilangan Piala",intro:"Baca laporan awal daripada guru bertugas. Cari maklumat yang dinyatakan secara jelas dalam petikan.",passage:"Pada hari Isnin, Sekolah Kebangsaan Seri Murni mengadakan persiapan untuk Majlis Anugerah Cemerlang. Sebuah Piala Kejayaan diletakkan di dalam almari kaca di bilik guru. Pada pukul 10.00 pagi, Cikgu Farah mendapati piala itu tiada di tempatnya. Kali terakhir piala tersebut dilihat adalah pada pukul 8.30 pagi. Pada waktu itu, beberapa orang pengawas sedang membantu menyusun kerusi di dewan sekolah. Cikgu Farah segera memaklumkan perkara tersebut kepada ketua pengawas. Mereka bersetuju untuk memeriksa kawasan sekolah bagi mencari piala itu.",clue:"Petunjuk 1 diperoleh: Piala kali terakhir dilihat pada pukul 8.30 pagi, ketika pengawas berada di sekolah.",qs:[
+ ["Pada hari apakah persiapan Majlis Anugerah Cemerlang diadakan?",["Ahad","Isnin","Selasa","Jumaat"],1,"Petikan menyatakan persiapan diadakan pada hari Isnin."],
+ ["Di manakah Piala Kejayaan diletakkan pada awalnya?",["Di dalam dewan","Di perpustakaan","Di dalam almari kaca di bilik guru","Di bilik media"],2,"Piala diletakkan di dalam almari kaca di bilik guru."],
+ ["Pukul berapakah Cikgu Farah mendapati piala itu tiada?",["8.00 pagi","8.30 pagi","9.00 pagi","10.00 pagi"],3,"Cikgu Farah mendapati piala itu tiada pada pukul 10.00 pagi."],
+ ["Siapakah yang dimaklumkan oleh Cikgu Farah?",["Ketua pengawas","Pengawal keselamatan","Guru besar","Pustakawan"],0,"Cikgu Farah memaklumkan perkara itu kepada ketua pengawas."],
+ ["Apakah tugas pengawas pada pukul 8.30 pagi?",["Membersihkan perpustakaan","Menyusun kerusi di dewan","Menghias bilik guru","Mengemas bilik media"],1,"Pengawas sedang membantu menyusun kerusi di dewan sekolah."]
+ ]},
+ {tag:"MISI 2 • KEFAHAMAN MEMBACA",title:"Jejak Tersembunyi – Petunjuk di Sekolah",intro:"Baca catatan saksi. Teliti urutan peristiwa dan hubungan antara maklumat.",passage:"Selepas menerima laporan, ketua pengawas menemui Siti yang bertugas di dewan. Siti memberitahu bahawa dia melihat Amir membawa sebuah kotak besar melalui koridor pada pukul 8.45 pagi. Amir ialah pengawas yang membantu menyediakan bahan pameran. Menurut Siti, Amir berjalan menuju ke arah bilik media. Kotak itu kelihatan agak berat dan Amir membawanya dengan berhati-hati. Siti tidak bertanya tentang kandungan kotak tersebut kerana dia perlu menyambung tugas menyusun kerusi. Ketua pengawas kemudian mencatat maklumat itu dalam buku penyiasatan.",clue:"Petunjuk 2 diperoleh: Amir dilihat membawa kotak besar menuju ke bilik media pada pukul 8.45 pagi.",qs:[
+ ["Siapakah saksi yang ditemui oleh ketua pengawas?",["Farah","Siti","Amir","Guru besar"],1,"Saksi yang ditemui ialah Siti."],
+ ["Apakah yang dibawa oleh Amir?",["Beg sekolah","Kotak besar","Bakul makanan","Fail nipis"],1,"Siti melihat Amir membawa sebuah kotak besar."],
+ ["Ke manakah arah Amir berjalan?",["Bilik media","Kantin","Padang","Bilik guru"],0,"Amir berjalan menuju ke arah bilik media."],
+ ["Mengapakah Siti tidak bertanya tentang kotak itu?",["Dia tidak mengenali Amir","Dia perlu menyambung tugas menyusun kerusi","Dia hendak pulang","Dia sedang membaca"],1,"Siti perlu menyambung tugasnya di dewan."],
+ ["Apakah tindakan ketua pengawas selepas mendengar keterangan Siti?",["Terus pulang","Menghubungi ibu bapa Amir","Mencatat maklumat dalam buku penyiasatan","Menutup bilik media"],2,"Ketua pengawas mencatat maklumat itu dalam buku penyiasatan."]
+ ]},
+ {tag:"MISI 3 • MEMBUAT INFERENS",title:"Kod Misteri – Siapakah yang Tahu?",intro:"Baca petikan dan gunakan petunjuk untuk membuat kesimpulan yang munasabah. Pilih jawapan berdasarkan bukti dalam teks.",passage:"Ketua pengawas dan Cikgu Farah pergi ke bilik media. Pintu bilik itu berkunci, tetapi mereka ternampak sebuah kotak besar di atas meja melalui tingkap kaca. Pada kotak tersebut terdapat label “Bahan Pameran – Majlis Anugerah”. Mereka meminta bantuan guru media untuk membuka bilik itu. Apabila pintu dibuka, mereka mendapati Piala Kejayaan berada di dalam kotak tersebut. Amir kemudian datang dan menjelaskan bahawa dia memindahkan piala itu supaya dapat digunakan sebagai bahan pameran. Dia terlupa memberitahu Cikgu Farah kerana tergesa-gesa membantu persiapan majlis.",clue:"Petunjuk 3 diperoleh: Kotak berlabel bahan pameran mengandungi Piala Kejayaan.",qs:[
+ ["Mengapakah ketua pengawas dan Cikgu Farah pergi ke bilik media?",["Mencari Amir untuk bermain","Menyiasat petunjuk tentang kotak besar","Mengambil buku latihan","Mengemas bilik"],1,"Mereka menyiasat kotak besar yang dilihat melalui tingkap."],
+ ["Apakah yang boleh disimpulkan daripada label pada kotak?",["Kotak itu mungkin mengandungi bahan untuk majlis","Kotak itu mengandungi makanan","Kotak itu milik Siti","Kotak itu hendak dibuang"],0,"Label menunjukkan kotak digunakan untuk bahan pameran majlis."],
+ ["Mengapakah Amir memindahkan piala?",["Piala itu rosak","Dia mahu menyembunyikannya","Piala itu akan digunakan sebagai bahan pameran","Dia mahu membawanya pulang"],2,"Amir menjelaskan bahawa piala dipindahkan untuk pameran."],
+ ["Apakah sebab yang paling munasabah Amir tidak memaklumkan Cikgu Farah?",["Dia terlupa kerana tergesa-gesa membantu persiapan","Dia tidak tahu nama guru","Dia tidak hadir ke sekolah","Dia kehilangan kunci"],0,"Petikan menyatakan Amir terlupa memaklumkan kerana tergesa-gesa."],
+ ["Apakah sifat Amir berdasarkan tindakannya membantu persiapan majlis?",["Malas","Tidak bertanggungjawab sepenuhnya","Suka membantu","Tidak prihatin"],2,"Amir membantu persiapan majlis dan menyediakan bahan pameran."]
+ ]},
+ {tag:"MISI 4 • KOSA KATA KONTEKS",title:"Kamus Detektif – Fahami Perkataan",intro:"Baca petikan. Tentukan maksud perkataan berdasarkan ayat dan situasi penggunaannya.",passage:"Selepas misteri selesai, Cikgu Farah berasa lega kerana piala ditemukan dalam keadaan selamat. Ketua pengawas memuji tindakan Siti yang memberikan maklumat tepat. Amir pula mengakui kesilapannya dan berjanji akan lebih berhati-hati pada masa hadapan. Mereka bekerjasama mengembalikan piala ke almari kaca. Sebelum majlis bermula, guru besar mengingatkan semua murid supaya sentiasa berkomunikasi dengan jelas agar tidak berlaku kekeliruan.",clue:"Petunjuk 4 diperoleh: Semua saksi telah memberikan maklumat dan piala dikembalikan ke tempat asal.",qs:[
+ ["Apakah maksud perkataan “lega” dalam petikan?",["Berasa takut","Berasa tenang selepas bimbang","Berasa marah","Berasa mengantuk"],1,"Lega bermaksud berasa tenang selepas kebimbangan berakhir."],
+ ["Apakah maksud “memuji”?",["Memberikan kata-kata penghargaan","Memberikan hukuman","Mengajukan soalan","Menyembunyikan sesuatu"],0,"Memuji bermaksud memberikan kata-kata penghargaan atau pujian."],
+ ["Apakah maksud “mengakui” dalam ayat tersebut?",["Menafikan sesuatu","Menerima atau menyatakan bahawa sesuatu itu benar","Melupakan sesuatu","Menyalahkan orang lain"],1,"Amir mengakui kesilapannya, iaitu menyatakan bahawa kesilapan itu benar-benar berlaku."],
+ ["Apakah maksud “berkomunikasi”?",["Berlumba dengan orang lain","Bertukar atau menyampaikan maklumat","Membaca secara senyap","Menyimpan barang"],1,"Berkomunikasi bermaksud menyampaikan atau bertukar maklumat."],
+ ["Apakah maksud “kekeliruan” berdasarkan petikan?",["Keadaan tidak jelas atau salah faham","Keadaan sangat gembira","Keadaan selamat","Keadaan sunyi"],0,"Kekeliruan bermaksud keadaan tidak jelas atau salah faham."]
+ ]}
+];
+let missionIndex=0,qIndex=0,score=0,answered=false,correctCount=0;
+function startGame(){document.getElementById('intro').classList.add('hidden');document.getElementById('ending').classList.add('hidden');document.getElementById('game').classList.remove('hidden');missionIndex=0;qIndex=0;score=0;correctCount=0;render()}
+function backToIntro(){document.getElementById('game').classList.add('hidden');document.getElementById('intro').classList.remove('hidden')}
+function render(){
+ const m=missions[missionIndex],q=m.qs[qIndex];answered=false;
+ document.getElementById('missionCount').textContent=`Misi ${missionIndex+1} daripada 4`;
+ document.getElementById('scoreBox').textContent=`Markah: ${score} / 200`;
+ document.getElementById('progressBar').style.width=`${(missionIndex*5+qIndex)/20*100}%`;
+ document.getElementById('missionTag').textContent=m.tag;
+ document.getElementById('missionTitle').textContent=m.title;
+ document.getElementById('missionIntro').textContent=m.intro;
+ document.getElementById('passage').textContent=m.passage;
+ document.getElementById('questionArea').innerHTML=`<div class="small">SOALAN ${qIndex+1} DARIPADA 5</div><div class="question">${q[0]}</div><div class="options">${q[1].map((o,i)=>`<button class="option" onclick="choose(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`;
+ document.getElementById('feedback').className='feedback';document.getElementById('feedback').textContent='';
+ document.getElementById('nextBtn').disabled=true;
+ document.getElementById('nextBtn').textContent=qIndex===4?(missionIndex===3?'Lihat keputusan':'Selesaikan misi'):'Soalan seterusnya';
+ document.getElementById('clue').classList.add('hidden');
+}
+function choose(i){
+ if(answered)return;answered=true;
+ const q=missions[missionIndex].qs[qIndex],buttons=[...document.querySelectorAll('.option')],fb=document.getElementById('feedback');
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add('selected')});
+ if(i===q[2]){score+=10;correctCount++;fb.textContent='✓ Tepat! '+q[3];fb.className='feedback correct'}
+ else{fb.textContent='Belum tepat. '+q[3];fb.className='feedback wrong'}
+ document.getElementById('scoreBox').textContent=`Markah: ${score} / 200`;
+ document.getElementById('nextBtn').disabled=false;
+}
+function nextQuestion(){
+ if(!answered)return;
+ if(qIndex<4){qIndex++;render();return}
+ document.getElementById('clue').textContent=missions[missionIndex].clue;
+ document.getElementById('clue').classList.remove('hidden');
+ if(missionIndex<3){missionIndex++;qIndex=0;render();document.getElementById('clue').textContent=missions[missionIndex-1].clue;document.getElementById('clue').classList.remove('hidden')}
+ else{finish()}
+}
+function finish(){
+ document.getElementById('game').classList.add('hidden');document.getElementById('ending').classList.remove('hidden');
+ document.getElementById('finalScore').textContent=`${score} / 200`;
+ let rank=score>=180?'Detektif Pakar':score>=150?'Detektif Cemerlang':score>=100?'Detektif Muda':'Pelatih Detektif';
+ document.getElementById('rank').textContent=rank;
+ document.getElementById('resultText').textContent=`Anda menjawab ${correctCount} daripada 20 soalan dengan betul. Teruskan membaca untuk mengasah kemahiran anda!`;
+}
+function restart(){document.getElementById('ending').classList.add('hidden');startGame()}
+</script>
+</body>
+</html>
